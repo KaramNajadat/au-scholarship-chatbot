@@ -82,8 +82,8 @@ previously every query would have seen a rebuilt index immediately.
 ### What it checks
 
 1. **Dependencies install.** `pip install -r requirements.txt` against the pinned
-   versions. This alone catches a pin that has gone missing or become
-   uninstallable.
+   versions, then `requirements-dev.txt`. This alone catches a pin that has gone
+   missing or become uninstallable.
 2. **Lint.** `ruff check .` with the configuration in `ruff.toml`: `E`
    (pycodestyle), `F` (pyflakes) and `I` (import ordering). `F` is the one that
    earns its place, catching undefined names and unused imports.
@@ -91,6 +91,11 @@ previously every query would have seen a rebuilt index immediately.
    every module in the project in dependency order (`app` to `rag` to `index` and
    `db`), so it catches syntax errors, undefined names at module scope, circular
    imports and a broken package layout.
+4. **Unit tests.** `pytest` runs 121 tests: the FastAPI routes (22), the SQLite
+   layer (16), the chunker and knowledge base (20), the RAG core with Chroma and
+   Ollama replaced by fakes, including language detection, the 0.45 scope gate and
+   the refusal path (25), and the eval tooling (38), which also checks that every
+   item in `eval/eval_set.jsonl` still points at text the indexer builds today.
 
 The smoke test is only possible because of the change in section 1. If the Chroma
 client were built at import time, this step would fail in CI, where no vector index
@@ -100,20 +105,21 @@ exists. The two changes support each other.
 
 Being clear about this matters more than the green badge:
 
-- **There are no unit tests.** None. Testing is manual and lives in `TESTING.md`,
-  which is a book of roughly 30 hand-run cases with expected answers and failure
-  conditions, including adversarial ones. That is a documented process, not an
-  automated one, and CI does not pretend otherwise.
 - **The model never runs in CI.** Answer generation needs Ollama plus `qwen2.5:7b`
-  and `bge-m3`, which are multi-gigabyte downloads. Nothing in CI exercises
-  retrieval, generation, the 0.45 scope gate or the refusal path.
+  and `bge-m3`, which are multi-gigabyte downloads. Nothing in CI runs real
+  retrieval or real generation. The 0.45 scope gate and the refusal path are
+  tested, but with fixed fake distances instead of real embeddings.
 - **Nothing checks answer quality.** The open defects in `ISSUES.md`, including the
-  wrong tuition-discount percentage, would not be caught by this pipeline. Catching
-  them needs a labelled evaluation set scored automatically, which does not exist
-  yet and is the most valuable next thing to build.
+  wrong tuition-discount percentage, would not be caught by this pipeline. A
+  labelled bilingual eval set of 148 items now exists in `eval/`, but every item is
+  still a draft being checked against the official documents, and scoring it needs
+  the model, so it will run locally, not in CI. There is no accuracy figure yet.
+- **The manual cases stay manual.** `TESTING.md` is a book of roughly 30 hand-run
+  cases with expected answers and failure conditions, including adversarial ones.
+  The unit tests check code paths; they do not replace those cases.
 
-So a green tick here means the project installs, lints and imports. It does not
-mean the bot is correct.
+So a green tick here means the project installs, lints, imports and passes its unit
+tests. It does not mean the bot is correct.
 
 ---
 
