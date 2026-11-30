@@ -1,0 +1,4 @@
+# Test-only dependencies, pinned exactly like requirements.txt. Install both:
+#   pip install -r requirements.txt -r requirements-dev.txt
+pytest==9.1.1
+httpx==0.28.1
