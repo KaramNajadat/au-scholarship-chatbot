@@ -204,8 +204,11 @@ knowing before reading the code:
   deployment must put it behind a login.
 - **Open correctness defect.** The bot understates one employee tuition-discount case.
   Diagnosed in `ISSUES.md`, not fixed.
-- **No automated tests.** `TESTING.md` is a book of roughly 30 manual cases, including
-  adversarial ones. CI lints and imports; it does not test behaviour.
+- **Tests check the code, not answer quality yet.** 121 pytest tests run in CI on every
+  push and pull request, with retrieval and the model replaced by stand-ins. A
+  148-question bilingual eval set is in `eval/`, but every item is still a draft being
+  checked against the official documents, so there is no accuracy figure yet.
+  `TESTING.md` keeps roughly 30 manual cases, including adversarial ones.
 - **No conversation memory.** The `history` parameter exists in the contract and is never
   populated, so each turn is answered independently.
 - **Escalation notifies by log line only.** A real email or webhook is a documented next
